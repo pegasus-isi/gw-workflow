@@ -559,10 +559,11 @@ Examples:
                    help="Explicit event list, space- or comma-separated "
                         "(overrides --tier)")
     p.add_argument("--tier", choices=["A", "B", "all"], default="A",
-                   help="A = the 7 primary events (default); all = A + B")
+                   help="Event tier. A = the 7 primary events (default); "
+                        "all = A + B")
     p.add_argument("--detectors", nargs="+", default=["H1", "L1"],
-                   help="Space- or comma-separated. SPEC.md §1.3: V1 is opt-in "
-                        "and contributes little")
+                   help="Detectors to analyse. Space- or comma-separated. "
+                        "SPEC.md §1.3: V1 is opt-in and contributes little")
 
     # --- data / conditioning (SPEC.md D2-D5) ---
     p.add_argument("--segment-duration", type=int, default=4096)
@@ -573,7 +574,8 @@ Examples:
     p.add_argument("--analysis-length", type=float, default=256.0)
     p.add_argument("--psd-length", type=float, default=1024.0)
     p.add_argument("--highpass", type=float, default=15.0,
-                   help="High-pass cutoff below the band (SoftwareX §2.2)")
+                   help="High-pass cutoff in Hz. Below the analysis band "
+                        "(SoftwareX §2.2)")
     p.add_argument("--gate-threshold", type=float, default=50.0)
 
     # --- bank (SPEC.md B1-B5) ---
@@ -583,8 +585,9 @@ Examples:
     p.add_argument("--n-q", type=int, default=6)
     p.add_argument("--minimal-match", type=float, default=0.97)
     p.add_argument("--approximant", default="IMRPhenomD",
-                   help="SPEC.md M2. SEOBNRv4_ROM is selectable but "
-                        "needs its LAL data files (see bin/gwlib.py)")
+                   help="Waveform approximant. SPEC.md M2. SEOBNRv4_ROM is "
+                        "selectable but needs its LAL data files "
+                        "(see bin/gwlib.py)")
 
     # --- search ---
     p.add_argument("--bank-chunks", type=int, default=8,
@@ -601,18 +604,21 @@ Examples:
     # which argparse would reject before split_list() ever sees it.
     p.add_argument("--injection-chirp-masses", nargs="+",
                    default=[8.0, 15.0, 25.0, 40.0, 55.0],
-                   help="SPEC.md V5b: 5 masses spanning the bank, space- or "
-                        "comma-separated")
+                   help="Injection chirp masses. SPEC.md V5b: 5 masses spanning "
+                        "the bank, space- or comma-separated")
     p.add_argument("--injection-snr", type=float, default=15.0)
     p.add_argument("--injection-crop-length", type=float, default=64.0)
 
     # --- iteration flags (SPEC.md §7.3) ---
     p.add_argument("--skip-controls", action="store_true",
-                   help="For iteration only. Forces the report to INCOMPLETE.")
+                   help="Skip the off-source and injection controls. For "
+                        "iteration only: forces the report to INCOMPLETE.")
     p.add_argument("--skip-spectrograms", action="store_true",
-                   help="For iteration only. Forces the report to INCOMPLETE.")
+                   help="Skip the per-detector spectrograms. For iteration "
+                        "only: forces the report to INCOMPLETE.")
     p.add_argument("--smoke-test", action="store_true",
-                   help="SPEC.md W8: one event, coarse bank, no controls")
+                   help="Quick smoke test. One event, coarse bank, no controls "
+                        "(SPEC.md W8)")
 
     args = p.parse_args()
 
