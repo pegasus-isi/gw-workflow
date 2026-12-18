@@ -548,16 +548,21 @@ Examples:
 """)
 
     # --- standard Pegasus arguments ---
-    p.add_argument("-s", "--skip-sites-catalog", action="store_true")
-    p.add_argument("-e", "--execution-site-name", default="condorpool")
-    p.add_argument("-o", "--output", default="workflow.yml")
+    p.add_argument("-s", "--skip-sites-catalog", action="store_true",
+                   help="Don't write a site catalog. Plan against one that "
+                        "already exists (e.g. a hosted catalog)")
+    p.add_argument("-e", "--execution-site-name", default="condorpool",
+                   help="Execution site name. Must match pegasus-plan -s")
+    p.add_argument("-o", "--output", default="workflow.yml",
+                   help="Workflow file to write")
     p.add_argument("--container-image", default=None,
-                   help="Path to GW_Container.sif (default: ./GW_Container.sif)")
+                   help="Container image. Path to GW_Container.sif "
+                        "(default: ./GW_Container.sif)")
 
     # --- event selection (SPEC.md §1.2) ---
     p.add_argument("--events", nargs="+", default=None,
-                   help="Explicit event list, space- or comma-separated "
-                        "(overrides --tier)")
+                   help="Events to analyse. Explicit list, space- or "
+                        "comma-separated; overrides --tier")
     p.add_argument("--tier", choices=["A", "B", "all"], default="A",
                    help="Event tier. A = the 7 primary events (default); "
                         "all = A + B")
@@ -566,24 +571,45 @@ Examples:
                         "SPEC.md §1.3: V1 is opt-in and contributes little")
 
     # --- data / conditioning (SPEC.md D2-D5) ---
-    p.add_argument("--segment-duration", type=int, default=4096)
-    p.add_argument("--source-sample-rate", type=int, default=4096)
-    p.add_argument("--sample-rate", type=int, default=2048)
-    p.add_argument("--f-low", type=float, default=20.0)
-    p.add_argument("--f-high", type=float, default=512.0)
-    p.add_argument("--analysis-length", type=float, default=256.0)
-    p.add_argument("--psd-length", type=float, default=1024.0)
+    p.add_argument("--segment-duration", type=int, default=4096,
+                   help="Strain segment to fetch, in seconds. SPEC.md D3: the "
+                        "4096 s files, not the 32 s snippets")
+    p.add_argument("--source-sample-rate", type=int, default=4096,
+                   help="Sample rate to fetch from GWOSC, in Hz")
+    p.add_argument("--sample-rate", type=int, default=2048,
+                   help="Analysis sample rate in Hz. The strain is resampled "
+                        "to it; must be at least twice --f-high")
+    p.add_argument("--f-low", type=float, default=20.0,
+                   help="Low end of the analysis band, in Hz")
+    p.add_argument("--f-high", type=float, default=512.0,
+                   help="High end of the analysis band, in Hz")
+    p.add_argument("--analysis-length", type=float, default=256.0,
+                   help="Analysis span around each event, in seconds. Also "
+                        "the length of each off-source span")
+    p.add_argument("--psd-length", type=float, default=1024.0,
+                   help="PSD data length, in seconds. Off-source data the "
+                        "PSD is estimated from (SPEC.md M4)")
     p.add_argument("--highpass", type=float, default=15.0,
                    help="High-pass cutoff in Hz. Below the analysis band "
                         "(SoftwareX §2.2)")
-    p.add_argument("--gate-threshold", type=float, default=50.0)
+    p.add_argument("--gate-threshold", type=float, default=50.0,
+                   help="Glitch gate threshold. Whitened-strain magnitude "
+                        "above which a transient is zeroed (SPEC.md M6)")
 
     # --- bank (SPEC.md B1-B5) ---
-    p.add_argument("--mc-min", type=float, default=5.0)
-    p.add_argument("--mc-max", type=float, default=60.0)
-    p.add_argument("--q-max", type=float, default=6.0)
-    p.add_argument("--n-q", type=int, default=6)
-    p.add_argument("--minimal-match", type=float, default=0.97)
+    p.add_argument("--mc-min", type=float, default=5.0,
+                   help="Smallest chirp mass in the bank. In solar masses "
+                        "(SPEC.md B1)")
+    p.add_argument("--mc-max", type=float, default=60.0,
+                   help="Largest chirp mass in the bank. In solar masses "
+                        "(SPEC.md B1)")
+    p.add_argument("--q-max", type=float, default=6.0,
+                   help="Largest mass ratio in the bank. SPEC.md B2")
+    p.add_argument("--n-q", type=int, default=6,
+                   help="Mass ratios in the bank. Log-spaced from 1 to "
+                        "--q-max")
+    p.add_argument("--minimal-match", type=float, default=0.97,
+                   help="Bank minimal match. SPEC.md B4")
     p.add_argument("--approximant", default="IMRPhenomD",
                    help="Waveform approximant. SPEC.md M2. SEOBNRv4_ROM is "
                         "selectable but needs its LAL data files "
@@ -591,13 +617,20 @@ Examples:
 
     # --- search ---
     p.add_argument("--bank-chunks", type=int, default=8,
-                   help="Filter fan-out width per (event, detector)")
-    p.add_argument("--snr-threshold", type=float, default=5.5)
-    p.add_argument("--coincidence-window-ms", type=float, default=15.0)
+                   help="Bank chunks per event and detector. Filter "
+                        "fan-out width of the search")
+    p.add_argument("--snr-threshold", type=float, default=5.5,
+                   help="Single-detector trigger SNR threshold")
+    p.add_argument("--coincidence-window-ms", type=float, default=15.0,
+                   help="Coincidence window in ms. 10 ms light travel plus "
+                        "5 ms timing allowance (SPEC.md M8)")
 
     # --- controls (SPEC.md V5) ---
-    p.add_argument("--n-offsource", type=int, default=10)
-    p.add_argument("--control-chunks", type=int, default=4)
+    p.add_argument("--n-offsource", type=int, default=10,
+                   help="Off-source spans for the null test. SPEC.md V5a")
+    p.add_argument("--control-chunks", type=int, default=4,
+                   help="Bank chunks per off-source filter. Filter fan-out "
+                        "width for the controls")
     p.add_argument("--control-event", default=None,
                    help="Event whose data the controls use (default: first)")
     # Deliberately NOT type=float: the GUI sends "8,15,25,40,55" as one token,
@@ -606,8 +639,11 @@ Examples:
                    default=[8.0, 15.0, 25.0, 40.0, 55.0],
                    help="Injection chirp masses. SPEC.md V5b: 5 masses spanning "
                         "the bank, space- or comma-separated")
-    p.add_argument("--injection-snr", type=float, default=15.0)
-    p.add_argument("--injection-crop-length", type=float, default=64.0)
+    p.add_argument("--injection-snr", type=float, default=15.0,
+                   help="Target SNR of each injected signal")
+    p.add_argument("--injection-crop-length", type=float, default=64.0,
+                   help="Injection data length in seconds. Off-source data "
+                        "each injection is added to and filtered")
 
     # --- iteration flags (SPEC.md §7.3) ---
     p.add_argument("--skip-controls", action="store_true",
